@@ -70,8 +70,10 @@ const content: Record<Lang, any> = {
     demandPlaceholder: "請簡述合作意向、時程或希望討論的主題。",
     submit: "送出",
     emailLabel: "Email",
-    formSuccess:
-      "已送出：若系統有開啟郵件程式，請直接寄出即可。若沒有反應，請手動寄信至 sales@argptech.com。",
+    formSuccess: "已送出，我們將盡快回覆。",
+    formErrorSend:
+      "送出失敗，請再試一次，或直接寄信至 sales@argptech.com。",
+    sending: "送出中…",
     formErrorEmail: "請填寫有效的 Email。",
     formErrorName: "請填寫姓名。",
     formErrorNeeds: "請簡述需求。",
@@ -142,8 +144,10 @@ const content: Record<Lang, any> = {
     demandPlaceholder: "ご要望・予定時期・ご相談内容をご記入ください。",
     submit: "送信",
     emailLabel: "Email",
-    formSuccess:
-      "送信準備ができました。メールアプリが開いた場合はそのまま送信してください。開かない場合は sales@argptech.com へ手動でご連絡ください。",
+    formSuccess: "送信しました。折り返しご連絡いたします。",
+    formErrorSend:
+      "送信できませんでした。もう一度お試しいただくか、sales@argptech.com へ直接ご連絡ください。",
+    sending: "送信中…",
     formErrorEmail: "有効なメールアドレスを入力してください。",
     formErrorName: "お名前を入力してください。",
     formErrorNeeds: "ご相談内容を入力してください。",
@@ -213,8 +217,10 @@ const content: Record<Lang, any> = {
     demandPlaceholder: "Tell us your goals, timeline, and key requirements.",
     submit: "Submit",
     emailLabel: "Email",
-    formSuccess:
-      "Ready to send: if your email app opened, just send the message. If nothing opened, email sales@argptech.com manually.",
+    formSuccess: "Your message has been sent. We will get back to you soon.",
+    formErrorSend:
+      "Your message could not be sent. Please try again, or email sales@argptech.com directly.",
+    sending: "Sending…",
     formErrorEmail: "Please enter a valid email address.",
     formErrorName: "Please enter your name.",
     formErrorNeeds: "Please describe your request.",
@@ -238,16 +244,22 @@ export default function Home() {
   const [formNeeds, setFormNeeds] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState(false);
+  const [formSendFailed, setFormSendFailed] = useState(false);
+  const [formSending, setFormSending] = useState(false);
 
   useEffect(() => {
     setFormError(null);
     setFormSuccess(false);
   }, [lang]);
 
-  function handleContactSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleContactSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (formSending) return;
     setFormError(null);
     setFormSuccess(false);
+    setFormSendFailed(false);
+
+    const website = new FormData(e.currentTarget).get("website");
 
     const name = formName.trim();
     const email = formEmail.trim();
@@ -266,13 +278,23 @@ export default function Home() {
       return;
     }
 
-    const subject = encodeURIComponent(`[argp.online] ${name}`);
-    const body = encodeURIComponent(
-      `Name / 姓名: ${name}\nEmail: ${email}\n\nMessage / 需求:\n${needs}`,
-    );
-    const mailto = `mailto:sales@argptech.com?subject=${subject}&body=${body}`;
-    window.location.href = mailto;
-    setFormSuccess(true);
+    setFormSending(true);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, needs, website }),
+      });
+      if (!response.ok) throw new Error(`Contact form: ${response.status}`);
+      setFormName("");
+      setFormEmail("");
+      setFormNeeds("");
+      setFormSuccess(true);
+    } catch {
+      setFormSendFailed(true);
+    } finally {
+      setFormSending(false);
+    }
   }
 
   return (
@@ -446,10 +468,13 @@ export default function Home() {
                     placeholder={t.namePlaceholder}
                     autoComplete="name"
                     value={formName}
+                    maxLength={100}
+                    readOnly={formSending}
                     onChange={(e) => {
                       setFormName(e.target.value);
                       setFormError(null);
                       setFormSuccess(false);
+                      setFormSendFailed(false);
                     }}
                   />
                 </div>
@@ -465,10 +490,13 @@ export default function Home() {
                     placeholder="name@company.com"
                     autoComplete="email"
                     value={formEmail}
+                    maxLength={254}
+                    readOnly={formSending}
                     onChange={(e) => {
                       setFormEmail(e.target.value);
                       setFormError(null);
                       setFormSuccess(false);
+                      setFormSendFailed(false);
                     }}
                   />
                 </div>
@@ -483,16 +511,27 @@ export default function Home() {
                   className="corp-textarea"
                   placeholder={t.demandPlaceholder}
                   value={formNeeds}
+                  maxLength={5000}
+                  readOnly={formSending}
                   onChange={(e) => {
                     setFormNeeds(e.target.value);
                     setFormError(null);
                     setFormSuccess(false);
+                    setFormSendFailed(false);
                   }}
                 />
               </div>
-              {formError ? (
+              <input
+                name="website"
+                type="text"
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
+              {formError || formSendFailed ? (
                 <p className="mb-1 text-xs font-medium text-red-600" role="alert">
-                  {formError}
+                  {formError ?? t.formErrorSend}
                 </p>
               ) : null}
               {formSuccess ? (
@@ -503,8 +542,12 @@ export default function Home() {
               <p className="mb-4 text-xs text-slate-500">
                 * <a href="mailto:sales@argptech.com" className="text-[#1e4976]">sales@argptech.com</a>
               </p>
-              <button type="submit" className="corp-btn-primary w-full sm:w-auto">
-                {t.submit}
+              <button
+                type="submit"
+                className="corp-btn-primary w-full disabled:opacity-60 sm:w-auto"
+                disabled={formSending}
+              >
+                {formSending ? t.sending : t.submit}
               </button>
             </form>
           </div>
