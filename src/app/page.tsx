@@ -71,7 +71,7 @@ const content: Record<Lang, any> = {
     submit: "送出",
     emailLabel: "Email",
     formSuccess:
-      "已送出：若系統有開啟郵件程式，請直接寄出即可。若沒有反應，請手動寄信至 art@argp.online。",
+      "已送出：若系統有開啟郵件程式，請直接寄出即可。若沒有反應，請手動寄信至 sales@argptech.com。",
     formErrorEmail: "請填寫有效的 Email。",
     formErrorName: "請填寫姓名。",
     formErrorNeeds: "請簡述需求。",
@@ -143,7 +143,7 @@ const content: Record<Lang, any> = {
     submit: "送信",
     emailLabel: "Email",
     formSuccess:
-      "送信準備ができました。メールアプリが開いた場合はそのまま送信してください。開かない場合は art@argp.online へ手動でご連絡ください。",
+      "送信準備ができました。メールアプリが開いた場合はそのまま送信してください。開かない場合は sales@argptech.com へ手動でご連絡ください。",
     formErrorEmail: "有効なメールアドレスを入力してください。",
     formErrorName: "お名前を入力してください。",
     formErrorNeeds: "ご相談内容を入力してください。",
@@ -214,7 +214,7 @@ const content: Record<Lang, any> = {
     submit: "Submit",
     emailLabel: "Email",
     formSuccess:
-      "Ready to send: if your email app opened, just send the message. If nothing opened, email art@argp.online manually.",
+      "Ready to send: if your email app opened, just send the message. If nothing opened, email sales@argptech.com manually.",
     formErrorEmail: "Please enter a valid email address.",
     formErrorName: "Please enter your name.",
     formErrorNeeds: "Please describe your request.",
@@ -270,7 +270,7 @@ export default function Home() {
     const body = encodeURIComponent(
       `Name / 姓名: ${name}\nEmail: ${email}\n\nMessage / 需求:\n${needs}`,
     );
-    const mailto = `mailto:art@argp.online?subject=${subject}&body=${body}`;
+    const mailto = `mailto:sales@argptech.com?subject=${subject}&body=${body}`;
     window.location.href = mailto;
     setFormSuccess(true);
   }
@@ -321,7 +321,7 @@ export default function Home() {
               <p className="text-slate-600">{t.heroSub2}</p>
             </div>
             <div className="corp-hero-actions">
-              <a className="corp-btn-primary" href="mailto:art@argp.online">
+              <a className="corp-btn-primary" href="mailto:sales@argptech.com">
                 {t.contactUs}
               </a>
               <a className="corp-btn-outline" href="#contact">
@@ -416,9 +416,7 @@ export default function Home() {
                 <p>
                   <strong className="text-slate-800">Email</strong>
                   <br />
-                  <a href="mailto:art@argp.online">art@argp.online</a>
-                  <br />
-                  <a href="mailto:arthurzz@gmail.com">arthurzz@gmail.com</a>
+                  <a href="mailto:sales@argptech.com">sales@argptech.com</a>
                 </p>
                 <p className="mt-4">
                   <strong className="text-slate-800">{t.phone}</strong>
@@ -503,7 +501,7 @@ export default function Home() {
                 </p>
               ) : null}
               <p className="mb-4 text-xs text-slate-500">
-                * <a href="mailto:art@argp.online" className="text-[#1e4976]">art@argp.online</a>
+                * <a href="mailto:sales@argptech.com" className="text-[#1e4976]">sales@argptech.com</a>
               </p>
               <button type="submit" className="corp-btn-primary w-full sm:w-auto">
                 {t.submit}
